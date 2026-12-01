@@ -1,3 +1,4 @@
+import { useManagedOrder } from '../hooks/useManagedOrder';
 import React, {
   forwardRef,
   memo,
@@ -30,6 +31,7 @@ const PixButton = forwardRef<PixButtonRef, PropsWithChildren<PixButtonProps>>(
       ),
       onClick,
       createOrder,
+      executionOptions,
       modalProps,
       ...others
     } = props;
@@ -45,10 +47,23 @@ const PixButton = forwardRef<PixButtonRef, PropsWithChildren<PixButtonProps>>(
         pixModalRef.current?.open(options);
       },
       closeModal: () => {
+        if (executionOptions) managed.cancel();
         pixModalRef.current?.close();
       },
       current: pixButtonRef.current,
     }));
+
+    const managed = useManagedOrder(
+      createOrder,
+      (target) => {
+        pixModalRef.current?.open(target);
+      },
+      executionOptions,
+      (target) =>
+        typeof target.pixCode === 'string' && Boolean(target.pixCode.trim())
+    );
+
+    const managedRun = managed.run;
 
     const handlePayCreateOrder = useCallback(async () => {
       if (createOrder) {
@@ -60,13 +75,25 @@ const PixButton = forwardRef<PixButtonRef, PropsWithChildren<PixButtonProps>>(
     const handleClick = useCallback(
       (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
         if (createOrder) {
+          if (executionOptions) {
+            onClick?.(e);
+            if (e.defaultPrevented) return;
+            return managedRun().then(() => undefined);
+          }
           handlePayCreateOrder();
         } else if (modalProps?.pixProps?.pixCode) {
           pixModalRef?.current?.open();
         }
         onClick?.(e);
       },
-      [onClick, createOrder, handlePayCreateOrder, modalProps]
+      [
+        executionOptions,
+        managedRun,
+        onClick,
+        createOrder,
+        handlePayCreateOrder,
+        modalProps,
+      ]
     );
 
     return (
@@ -76,6 +103,11 @@ const PixButton = forwardRef<PixButtonRef, PropsWithChildren<PixButtonProps>>(
           className={cs(getPrefixCls('pix-btn'), className)}
           onClick={handleClick}
           {...others}
+          loading={
+            executionOptions
+              ? managed.loading || others.loading
+              : others.loading
+          }
         >
           {children}
         </Button>

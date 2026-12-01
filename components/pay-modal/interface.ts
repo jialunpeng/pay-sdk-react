@@ -1,7 +1,24 @@
+import type { PaymentAppearance } from '../shared/entitys/payment';
 import React, { ReactNode } from 'react';
 import { ButtonProps } from '../Button';
 
-export interface PayModalProps {
+/**
+ * @zh 弹窗语义区域。
+ * @en Modal semantic slots.
+ * @since 1.2.0
+ */
+export type PayModalSlot =
+  | 'root'
+  | 'mask'
+  | 'content'
+  | 'close'
+  | 'icon'
+  | 'title'
+  | 'description'
+  | 'body'
+  | 'footer';
+
+export interface PayModalProps extends PaymentAppearance<PayModalSlot> {
   /**
    * @zh 是否显示弹窗
    * @en Whether to show the modal
@@ -15,8 +32,9 @@ export interface PayModalProps {
   /**
    * @zh 标题
    * @en Title
+   * @remarks Unreleased：兼容扩展为 ReactNode / Compatibly expanded to ReactNode.
    */
-  title?: string;
+  title?: React.ReactNode;
   /**
    * @zh 描述
    * @en Description
@@ -41,6 +59,18 @@ export interface PayModalProps {
    * @zh 是否显示右上角关闭按钮，默认 true
    */
   showClose?: boolean;
+  /**
+   * @zh 自定义关闭图标；未传保留原图标。
+   * @en Custom close icon; omitted keeps the original.
+   * @since 1.2.0
+   */
+  closeIcon?: ReactNode;
+  /**
+   * @zh 关闭入口无障碍文案。
+   * @en Accessible close label.
+   * @since 1.2.0
+   */
+  closeLabel?: string;
   /**
    * @zh 点击蒙层是否关闭弹窗，默认 false
    * @en Whether to close the modal when clicking the mask, default is false

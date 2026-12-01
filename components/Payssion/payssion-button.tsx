@@ -1,3 +1,4 @@
+import { useManagedOrder } from '../hooks/useManagedOrder';
 import React, {
   forwardRef,
   memo,
@@ -33,6 +34,7 @@ const PayssionButton = forwardRef<
     onClick,
     payssionUrl: propsPayssionUrl,
     createOrder,
+    executionOptions,
     maskProps,
     ...others
   } = props;
@@ -55,10 +57,27 @@ const PayssionButton = forwardRef<
       }
     },
     closePayment: () => {
+      if (executionOptions) managed.cancel();
       setShowMask(false);
     },
     current: payssionButtonRef.current,
   }));
+
+  const managed = useManagedOrder(
+    createOrder,
+    (target) => {
+      if (target.payssionUrl) {
+        setPayssionUrl(target.payssionUrl);
+        setShowMask(true);
+      }
+    },
+    executionOptions,
+    (target) =>
+      typeof target.payssionUrl === 'string' &&
+      Boolean(target.payssionUrl.trim())
+  );
+
+  const managedRun = managed.run;
 
   const handlePayCreateOrder = useCallback(async () => {
     if (createOrder) {
@@ -82,13 +101,25 @@ const PayssionButton = forwardRef<
   const handleClick = useCallback(
     (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
       if (createOrder) {
+        if (executionOptions) {
+          onClick?.(e);
+          if (e.defaultPrevented) return;
+          return managedRun().then(() => undefined);
+        }
         handlePayCreateOrder();
       } else {
         handleOpen();
       }
       onClick?.(e);
     },
-    [onClick, createOrder, handlePayCreateOrder, handleOpen]
+    [
+      executionOptions,
+      managedRun,
+      onClick,
+      createOrder,
+      handlePayCreateOrder,
+      handleOpen,
+    ]
   );
 
   return (
@@ -98,6 +129,9 @@ const PayssionButton = forwardRef<
         className={cs(getPrefixCls('payssion-btn'), className)}
         onClick={handleClick}
         {...others}
+        loading={
+          executionOptions ? managed.loading || others.loading : others.loading
+        }
       >
         {children}
       </Button>
@@ -109,7 +143,7 @@ const PayssionButton = forwardRef<
             onClose?.();
           }}
           payUrl={payssionUrl}
-          title={'Payssion'}
+          title="Payssion"
           {...restMaskProps}
         />
       )}

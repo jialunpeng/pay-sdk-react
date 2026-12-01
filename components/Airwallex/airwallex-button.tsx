@@ -1,3 +1,4 @@
+import { useManagedOrder } from '../hooks/useManagedOrder';
 import React, {
   forwardRef,
   memo,
@@ -25,7 +26,13 @@ const AirwallexButton = forwardRef<
   AirwallexButtonRef,
   PropsWithChildren<AirwallexButtonProps>
 >((props, ref) => {
-  const { children = 'Airwallex', onClick, createOrder, ...others } = props;
+  const {
+    children = 'Airwallex',
+    onClick,
+    createOrder,
+    executionOptions,
+    ...others
+  } = props;
 
   const airwallexButtonRef = useRef<AirwallexButtonRef>(null);
 
@@ -43,12 +50,14 @@ const AirwallexButton = forwardRef<
       airwallexModalRef.current?.open(options);
     },
     closeModal: () => {
+      if (executionOptions) managed.cancel();
       airwallexModalRef.current?.close();
     },
     openPopup: (options?: AirwallexProps) => {
       airwallexPopupRef.current?.open(options);
     },
     closePopup: () => {
+      if (executionOptions) managed.cancel();
       airwallexPopupRef.current?.close();
     },
     openPayment: (options?: AirwallexRedirectProps) => {
@@ -58,10 +67,36 @@ const AirwallexButton = forwardRef<
       }
     },
     closePayment: () => {
+      if (executionOptions) managed.cancel();
       setShowMask(false);
     },
     current: airwallexButtonRef.current,
   }));
+
+  const managed = useManagedOrder(
+    createOrder ? async () => createOrder() : undefined,
+    (target) => {
+      if (props.payMode === 'embedded') {
+        if (props.displayType === 'modal')
+          airwallexModalRef.current?.open(target as AirwallexProps);
+        else airwallexPopupRef.current?.open(target as AirwallexProps);
+      } else {
+        setAirwallexUrl((target as AirwallexRedirectProps).airwallexUrl);
+        setShowMask(true);
+      }
+    },
+    executionOptions,
+    (target) =>
+      props.payMode === 'embedded'
+        ? Boolean(
+            (target as AirwallexProps).type &&
+              (target as AirwallexProps).options
+          )
+        : typeof (target as AirwallexRedirectProps).airwallexUrl === 'string' &&
+          Boolean((target as AirwallexRedirectProps).airwallexUrl.trim())
+  );
+
+  const managedRun = managed.run;
 
   const handlePayCreateOrder = useCallback(async () => {
     if (createOrder) {
@@ -87,6 +122,10 @@ const AirwallexButton = forwardRef<
     (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
       onClick?.(e);
       if (createOrder) {
+        if (executionOptions) {
+          if (e.defaultPrevented) return;
+          return managedRun().then(() => undefined);
+        }
         handlePayCreateOrder();
         return;
       }
@@ -107,7 +146,14 @@ const AirwallexButton = forwardRef<
         setAirwallexUrl(props?.airwallexUrl);
       }
     },
-    [onClick, createOrder, handlePayCreateOrder, props]
+    [
+      executionOptions,
+      managedRun,
+      onClick,
+      createOrder,
+      handlePayCreateOrder,
+      props,
+    ]
   );
 
   return (
@@ -124,6 +170,9 @@ const AirwallexButton = forwardRef<
           'popupProps',
           'modalProps',
         ])}
+        loading={
+          executionOptions ? managed.loading || others.loading : others.loading
+        }
       >
         {children}
       </Button>

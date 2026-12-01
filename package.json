@@ -1,6 +1,6 @@
 {
   "name": "pay-sdk-react",
-  "version": "1.1.14",
+  "version": "1.2.0",
   "private": false,
   "publishConfig": {
     "access": "public"
@@ -89,7 +89,13 @@
     "build": "pnpm clean && pnpm build:types && pnpm build:es && pnpm build:lib && pnpm build:less:all && pnpm build:umd",
     "build:watch": "pnpm build:es --watch",
     "prepublishOnly": "npm run build",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test-storybook": "test-storybook --includeTags sdk-test",
+    "test:package": "node tests/package-smoke.cjs",
+    "typecheck:stories": "tsc -p tsconfig.storybook.json",
+    "test:story-coverage": "node scripts/checkStoryCoverage.cjs"
   },
   "lint-staged": {
     "*.{js,ts,tsx}": [
@@ -133,6 +139,8 @@
     "react-dom": ">=16.8.0"
   },
   "dependencies": {
+    "@airwallex/components-sdk": "1.27.2",
+    "@paypal/react-paypal-js": "8.8.3",
     "@react-spring/web": "^10.0.1",
     "@stripe/react-stripe-js": "^3.7.0",
     "@stripe/stripe-js": "^7.4.0",
@@ -154,6 +162,7 @@
     "@rollup/plugin-babel": "^6.0.4",
     "@rollup/plugin-commonjs": "^28.0.6",
     "@rollup/plugin-node-resolve": "^16.0.1",
+    "@rollup/plugin-replace": "^6.0.3",
     "@rollup/plugin-typescript": "^12.1.4",
     "@storybook/addon-essentials": "^8.6.14",
     "@storybook/addon-interactions": "^8.6.14",
@@ -163,6 +172,9 @@
     "@storybook/react": "^8.6.14",
     "@storybook/react-vite": "^8.6.14",
     "@storybook/test": "^8.6.14",
+    "@storybook/test-runner": "0.22.0",
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/react": "16.3.0",
     "@types/node": "^16.18.126",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^18.3.1",
@@ -184,6 +196,7 @@
     "gulp-rename": "^2.1.0",
     "gulp-replace": "^1.1.4",
     "husky": "^9.1.7",
+    "jsdom": "25.0.1",
     "less": "^4.3.0",
     "less-loader": "^12.3.0",
     "less-plugin-clean-css": "^1.6.0",
@@ -198,7 +211,8 @@
     "storybook": "^8.6.14",
     "style-loader": "^4.0.0",
     "tslib": "^2.8.1",
-    "typescript": "^4.9.5"
+    "typescript": "^4.9.5",
+    "vitest": "2.1.9"
   },
   "_unpkg": true
 }

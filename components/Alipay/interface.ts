@@ -1,8 +1,31 @@
+import type {
+  PaymentAppearance,
+  PaymentExecutionOptions,
+} from '../shared/entitys/payment';
 import React from 'react';
 import { PayModalProps } from '../pay-modal';
 import { ButtonProps, ButtonRef } from '../Button';
 
-export interface AlipayProps {
+export interface AlipayProps
+  extends PaymentAppearance<'root' | 'iframe' | 'tip'> {
+  /**
+   * @zh 自定义加载内容。
+   * @en Custom loading content.
+   * @since 1.2.0
+   */
+  loadingContent?: React.ReactNode;
+  /**
+   * @zh iframe 已加载，不代表已支付。
+   * @en Iframe loaded, not payment success.
+   * @since 1.2.0
+   */
+  onFrameLoad?: () => void;
+  /**
+   * @zh 浏览器能观测到的 iframe 错误。
+   * @en Browser-observable iframe errors.
+   * @since 1.2.0
+   */
+  onFrameError?: () => void;
   /**
    * @zh 支付宝支付 html 字符串，必须包含自动提交脚本
    * @en Alipay payment html string, must contain auto submit script
@@ -44,6 +67,12 @@ export interface AlipayModalProps extends PayModalProps {
 }
 
 export interface AlipayButtonProps extends ButtonProps {
+  /**
+   * @zh 显式启用受管理的 createOrder 流程；未传保持旧行为。
+   * @en Opt-in managed createOrder execution; omitted preserves legacy behavior.
+   * @since 1.2.0
+   */
+  executionOptions?: PaymentExecutionOptions;
   /**
    * @zh 创建订单函数，返回 Paypal 所需参数
    * @en Function to create order, returns Paypal required params

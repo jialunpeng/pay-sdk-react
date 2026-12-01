@@ -1,3 +1,4 @@
+import { useManagedOrder } from '../hooks/useManagedOrder';
 import React, {
   forwardRef,
   memo,
@@ -32,6 +33,7 @@ const WechatButton = forwardRef<
     ),
     onClick,
     createOrder,
+    executionOptions,
     modalProps,
     ...others
   } = props;
@@ -47,10 +49,23 @@ const WechatButton = forwardRef<
       wechatModalRef.current?.open(options);
     },
     closeModal: () => {
+      if (executionOptions) managed.cancel();
       wechatModalRef.current?.close();
     },
     current: wechatButtonRef.current,
   }));
+
+  const managed = useManagedOrder(
+    createOrder,
+    (target) => {
+      wechatModalRef.current?.open(target);
+    },
+    executionOptions,
+    (target) =>
+      typeof target.wechatUrl === 'string' && Boolean(target.wechatUrl.trim())
+  );
+
+  const managedRun = managed.run;
 
   const handlePayCreateOrder = useCallback(async () => {
     if (createOrder) {
@@ -62,13 +77,25 @@ const WechatButton = forwardRef<
   const handleClick = useCallback(
     (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
       if (createOrder) {
+        if (executionOptions) {
+          onClick?.(e);
+          if (e.defaultPrevented) return;
+          return managedRun().then(() => undefined);
+        }
         handlePayCreateOrder();
       } else if (modalProps?.wechatProps?.wechatUrl) {
         wechatModalRef?.current?.open();
       }
       onClick?.(e);
     },
-    [onClick, createOrder, handlePayCreateOrder, modalProps]
+    [
+      executionOptions,
+      managedRun,
+      onClick,
+      createOrder,
+      handlePayCreateOrder,
+      modalProps,
+    ]
   );
 
   return (
@@ -78,6 +105,9 @@ const WechatButton = forwardRef<
         className={cs(getPrefixCls('wechat-btn'), className)}
         onClick={handleClick}
         {...others}
+        loading={
+          executionOptions ? managed.loading || others.loading : others.loading
+        }
       >
         {children}
       </Button>

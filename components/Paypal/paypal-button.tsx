@@ -1,3 +1,4 @@
+import { useManagedOrder } from '../hooks/useManagedOrder';
 import React, {
   forwardRef,
   memo,
@@ -33,6 +34,7 @@ const PaypalButton = forwardRef<
     onClick,
     paypalUrl: propsPaypalUrl,
     createOrder,
+    executionOptions,
     maskProps,
     isPayment,
     closeWindowOnUnmount = true,
@@ -63,10 +65,26 @@ const PaypalButton = forwardRef<
       }
     },
     closePayment: () => {
+      if (executionOptions) managed.cancel();
       setShowMask(false);
     },
     current: paypalButtonRef.current,
   }));
+
+  const managed = useManagedOrder(
+    createOrder,
+    (target) => {
+      if (target.paypalUrl) {
+        setPaypalUrl(target.paypalUrl);
+        setShowMask(true);
+      }
+    },
+    executionOptions,
+    (target) =>
+      typeof target.paypalUrl === 'string' && Boolean(target.paypalUrl.trim())
+  );
+
+  const managedRun = managed.run;
 
   const handlePayCreateOrder = useCallback(async () => {
     if (createOrder) {
@@ -90,13 +108,25 @@ const PaypalButton = forwardRef<
   const handleClick = useCallback(
     (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
       if (createOrder) {
+        if (executionOptions) {
+          onClick?.(e);
+          if (e.defaultPrevented) return;
+          return managedRun().then(() => undefined);
+        }
         handlePayCreateOrder();
       } else {
         handleOpen();
       }
       onClick?.(e);
     },
-    [onClick, createOrder, handlePayCreateOrder, handleOpen]
+    [
+      executionOptions,
+      managedRun,
+      onClick,
+      createOrder,
+      handlePayCreateOrder,
+      handleOpen,
+    ]
   );
 
   return (
@@ -106,6 +136,9 @@ const PaypalButton = forwardRef<
         className={cs(getPrefixCls('paypal-btn'), className)}
         onClick={handleClick}
         {...others}
+        loading={
+          executionOptions ? managed.loading || others.loading : others.loading
+        }
       >
         {children}
       </Button>

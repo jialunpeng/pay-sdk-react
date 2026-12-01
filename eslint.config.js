@@ -49,6 +49,8 @@ module.exports = [
     plugins: { '@typescript-eslint': typescriptPlugin },
     rules: {
       ...typescriptPlugin.configs.recommended.rules,
+      'no-unused-vars': 'off',
+      'no-undef': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-this-alias': 'off',
       '@typescript-eslint/no-unused-vars': [
@@ -58,7 +60,13 @@ module.exports = [
     },
   },
   {
-    files: ['stories/**/*.ts', 'stories/**/*.tsx'],
+    files: [
+      'stories/**/*.ts',
+      'stories/**/*.tsx',
+      'tests/**/*.ts',
+      'tests/**/*.tsx',
+      'vitest.config.ts',
+    ],
     languageOptions: {
       parser: typescriptParser,
       parserOptions: {
@@ -69,6 +77,8 @@ module.exports = [
     },
     plugins: { '@typescript-eslint': typescriptPlugin },
     rules: {
+      'no-unused-vars': 'off',
+      'no-undef': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-this-alias': 'off',
       '@typescript-eslint/no-unused-vars': [
@@ -89,6 +99,8 @@ module.exports = [
     },
     plugins: { '@typescript-eslint': typescriptPlugin },
     rules: {
+      'no-unused-vars': 'off',
+      'no-undef': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-this-alias': 'off',
       '@typescript-eslint/no-unused-vars': [

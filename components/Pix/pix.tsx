@@ -1,6 +1,7 @@
 import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import cs from '../utils/classNames';
 import { PixProps } from './interface';
+import PixEnhanced from './pix-enhanced';
 import makeQrcode from '../utils/qrcode';
 import { IconCopy, IconCheck } from '../icons';
 import { getPrefixCls } from '../utils/getPrefixCls';
@@ -96,4 +97,18 @@ const PixQrCode: React.FC<PixProps> = ({
   );
 };
 
-export default memo(PixQrCode);
+const PixEntry = (props: PixProps) => {
+  const enhanced =
+    props.qrProps !== undefined ||
+    props.showCode !== undefined ||
+    props.copyText !== undefined ||
+    props.copiedText !== undefined ||
+    props.confirmText !== undefined ||
+    props.onConfirm !== undefined ||
+    props.onCopy !== undefined ||
+    props.onCopyError !== undefined ||
+    props.actionClassNames !== undefined ||
+    props.actionStyles !== undefined;
+  return enhanced ? <PixEnhanced {...props} /> : <PixQrCode {...props} />;
+};
+export default memo(PixEntry);

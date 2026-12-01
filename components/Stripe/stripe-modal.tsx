@@ -19,6 +19,7 @@ const StripeModal = React.forwardRef<
     stripeProps: propsStripeProps,
     visible,
     onClose,
+    closeOnComplete = false,
     className,
     ...rest
   } = props;
@@ -60,7 +61,23 @@ const StripeModal = React.forwardRef<
       footer={null}
       {...rest}
     >
-      {_stripeProps && <Stripe {..._stripeProps} />}
+      {_stripeProps && (
+        <Stripe
+          {..._stripeProps}
+          checkoutEvents={
+            closeOnComplete
+              ? {
+                  ..._stripeProps.checkoutEvents,
+                  onComplete: () => {
+                    _stripeProps.checkoutEvents?.onComplete?.();
+                    if (!isControlled) setUncontrolledVisible(false);
+                    onClose?.();
+                  },
+                }
+              : _stripeProps.checkoutEvents
+          }
+        />
+      )}
     </PayModal>
   );
 });

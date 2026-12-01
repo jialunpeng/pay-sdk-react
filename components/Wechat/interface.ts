@@ -1,8 +1,18 @@
+import type {
+  PaymentExecutionOptions,
+  PaymentQrAppearance,
+} from '../shared/entitys/payment';
 import React from 'react';
 import { PayModalProps } from '../pay-modal';
 import { ButtonProps, ButtonRef } from '../Button';
 
 export interface WechatProps {
+  /**
+   * @zh 启用可定制且受管理的二维码展示。
+   * @en Enable customizable managed QR content.
+   * @since 1.2.0
+   */
+  qrProps?: PaymentQrAppearance;
   /**
    * @zh 传入的是二维码字符串还是二维码图片url
    * @en Whether the input is a QR code string or a QR code image URL
@@ -37,6 +47,12 @@ export interface WechatProps {
 }
 
 export interface WechatButtonProps extends ButtonProps {
+  /**
+   * @zh 显式启用受管理的 createOrder 流程；未传保持旧行为。
+   * @en Opt-in managed createOrder execution; omitted preserves legacy behavior.
+   * @since 1.2.0
+   */
+  executionOptions?: PaymentExecutionOptions;
   /**
    * @zh 创建订单函数，返回 Paypal 所需参数
    * @en Function to create order, returns Paypal required params
