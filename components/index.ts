@@ -18,11 +18,14 @@ export type {
 } from './Stripe/interface';
 import StripeDefault from './Stripe';
 import { StripeButton, StripePopup, StripeModal } from './Stripe';
+import { StripeCheckoutButton } from './Stripe';
 const Stripe = Object.assign({}, StripeDefault, {
+  CheckoutButton: StripeCheckoutButton,
   Button: StripeButton,
   Popup: StripePopup,
   Modal: StripeModal,
 }) as typeof StripeDefault & {
+  CheckoutButton: typeof StripeCheckoutButton;
   Button: typeof StripeButton;
   Popup: typeof StripePopup;
   Modal: typeof StripeModal;
@@ -44,11 +47,14 @@ export type {
 
 import AirwallexDefault from './Airwallex';
 import { AirwallexButton, AirwallexPopup, AirwallexModal } from './Airwallex';
+import { AirwallexCheckoutButton } from './Airwallex';
 const Airwallex = Object.assign({}, AirwallexDefault, {
+  CheckoutButton: AirwallexCheckoutButton,
   Button: AirwallexButton,
   Popup: AirwallexPopup,
   Modal: AirwallexModal,
 }) as typeof AirwallexDefault & {
+  CheckoutButton: typeof AirwallexCheckoutButton;
   Button: typeof AirwallexButton;
   Popup: typeof AirwallexPopup;
   Modal: typeof AirwallexModal;
@@ -164,3 +170,42 @@ import PayButton from './PayButton';
 export { PayButton };
 
 export * from './shared';
+
+export { StripeCheckoutButton, useStripeCheckout } from './Stripe';
+export type {
+  UseStripeCheckoutOptions,
+  UseStripeCheckoutReturn,
+  StripeCheckoutButtonProps,
+  StripeCheckoutTarget,
+} from './Stripe';
+
+export { AirwallexCheckoutButton, useAirwallexCheckout } from './Airwallex';
+export type {
+  UseAirwallexCheckoutOptions,
+  UseAirwallexCheckoutReturn,
+  AirwallexCheckoutButtonProps,
+  AirwallexCheckoutTarget,
+  AirwallexHostedOptions,
+} from './Airwallex';
+
+import {
+  PaypalButton as PaypalLegacyButton,
+  PaypalSmartButton,
+  PaypalProvider,
+} from './Paypal';
+/**
+ * @zh PayPal 独立入口保留原 URL 按钮。
+ * @en PayPal namespace keeps the legacy URL button.
+ * @since 1.2.0
+ */
+export const Paypal = {
+  Button: PaypalLegacyButton,
+  SmartButton: PaypalSmartButton,
+  Provider: PaypalProvider,
+};
+export { PaypalSmartButton, PaypalProvider };
+export type { PaypalSmartButtonProps } from './Paypal';
+
+export type { PayModalProps, PayModalSlot } from './pay-modal';
+
+export type { StripeCheckoutEvents } from './Stripe';

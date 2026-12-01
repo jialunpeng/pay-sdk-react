@@ -28,3 +28,6 @@ storybook-static
 /dist
 
 .history/*
+# local verification cache
+/.cache
+/docs/*

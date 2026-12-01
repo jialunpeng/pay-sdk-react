@@ -1,3 +1,4 @@
+import { useManagedOrder } from '../hooks/useManagedOrder';
 import React, {
   forwardRef,
   memo,
@@ -32,6 +33,7 @@ const AlipayButton = forwardRef<
     ),
     onClick,
     createOrder,
+    executionOptions,
     modalProps,
     ...others
   } = props;
@@ -47,10 +49,23 @@ const AlipayButton = forwardRef<
       alipayModalRef.current?.open(options);
     },
     closeModal: () => {
+      if (executionOptions) managed.cancel();
       alipayModalRef.current?.close();
     },
     current: alipayButtonRef.current,
   }));
+
+  const managed = useManagedOrder(
+    createOrder,
+    (target) => {
+      alipayModalRef.current?.open(target);
+    },
+    executionOptions,
+    (target) =>
+      typeof target.formHtml === 'string' && Boolean(target.formHtml.trim())
+  );
+
+  const managedRun = managed.run;
 
   const handlePayCreateOrder = useCallback(async () => {
     if (createOrder) {
@@ -64,13 +79,25 @@ const AlipayButton = forwardRef<
   const handleClick = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
       if (createOrder) {
+        if (executionOptions) {
+          onClick?.(e);
+          if (e.defaultPrevented) return;
+          return managedRun().then(() => undefined);
+        }
         handlePayCreateOrder();
       } else if (modalProps?.alipayProps?.formHtml) {
         alipayModalRef?.current?.open();
       }
       onClick?.(e);
     },
-    [onClick, createOrder, handlePayCreateOrder, modalProps]
+    [
+      executionOptions,
+      managedRun,
+      onClick,
+      createOrder,
+      handlePayCreateOrder,
+      modalProps,
+    ]
   );
 
   return (
@@ -80,6 +107,9 @@ const AlipayButton = forwardRef<
         className={cs(getPrefixCls('alipay-btn'), className)}
         onClick={handleClick}
         {...others}
+        loading={
+          executionOptions ? managed.loading || others.loading : others.loading
+        }
       >
         {children}
       </Button>

@@ -22,6 +22,7 @@ const StripePopup = React.forwardRef<
   const {
     visible: controlledVisible,
     onClose,
+    closeOnComplete = false,
     closeOnMaskClick = true,
     className,
     bodyStyle,
@@ -66,7 +67,23 @@ const StripePopup = React.forwardRef<
       bodyStyle={{ height: '40vh', overflowY: 'scroll', ...bodyStyle }}
       {...others}
     >
-      {_stripeProps && <Stripe {..._stripeProps} />}
+      {_stripeProps && (
+        <Stripe
+          {..._stripeProps}
+          checkoutEvents={
+            closeOnComplete
+              ? {
+                  ..._stripeProps.checkoutEvents,
+                  onComplete: () => {
+                    _stripeProps.checkoutEvents?.onComplete?.();
+                    if (!isControlled) setUncontrolledVisible(false);
+                    onClose?.();
+                  },
+                }
+              : _stripeProps.checkoutEvents
+          }
+        />
+      )}
     </PayPopup>
   );
 });

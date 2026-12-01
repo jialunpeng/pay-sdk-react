@@ -1,3 +1,4 @@
+import { useManagedOrder } from '../hooks/useManagedOrder';
 import React, {
   forwardRef,
   memo,
@@ -28,6 +29,7 @@ const StripeButton = forwardRef<
     stripePopupProps,
     stripeModalProps,
     createOrder,
+    executionOptions,
     ...others
   } = props;
 
@@ -44,16 +46,36 @@ const StripeButton = forwardRef<
       stripePopupRef.current?.open(options);
     },
     closePopup: () => {
+      if (executionOptions) managed.cancel();
       stripePopupRef.current?.close();
     },
     openModal: (options?: BasesStripeProps) => {
       stripeModalRef.current?.open(options);
     },
     closeModal: () => {
+      if (executionOptions) managed.cancel();
       stripeModalRef.current?.close();
     },
     current: stripeButtonRef.current,
   }));
+
+  const managed = useManagedOrder(
+    createOrder,
+    (target) => {
+      if (target.clientSecret && target.stripeKey) {
+        if (displayType === 'modal') stripeModalRef.current?.open(target);
+        else stripePopupRef.current?.open(target);
+      }
+    },
+    executionOptions,
+    (target) =>
+      typeof target.clientSecret === 'string' &&
+      Boolean(target.clientSecret.trim()) &&
+      typeof target.stripeKey === 'string' &&
+      Boolean(target.stripeKey.trim())
+  );
+
+  const managedRun = managed.run;
 
   const handlePayCreateOrder = useCallback(async () => {
     if (createOrder) {
@@ -73,6 +95,11 @@ const StripeButton = forwardRef<
   const handleClick = useCallback(
     (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
       if (createOrder) {
+        if (executionOptions) {
+          onClick?.(e);
+          if (e.defaultPrevented) return;
+          return managedRun().then(() => undefined);
+        }
         handlePayCreateOrder();
       } else {
         if (displayType === 'modal') {
@@ -92,6 +119,8 @@ const StripeButton = forwardRef<
       onClick?.(e);
     },
     [
+      executionOptions,
+      managedRun,
       onClick,
       createOrder,
       handlePayCreateOrder,
@@ -103,7 +132,14 @@ const StripeButton = forwardRef<
 
   return (
     <React.Fragment>
-      <Button ref={stripeButtonRef} onClick={handleClick} {...others}>
+      <Button
+        ref={stripeButtonRef}
+        onClick={handleClick}
+        {...others}
+        loading={
+          executionOptions ? managed.loading || others.loading : others.loading
+        }
+      >
         {children}
       </Button>
       {displayType === 'popup' && (

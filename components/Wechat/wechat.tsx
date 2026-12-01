@@ -1,5 +1,6 @@
 import React, { memo, useEffect, useState } from 'react';
 import cs from '../utils/classNames';
+import WechatContent from './wechat-content';
 import { WechatProps } from './interface';
 import makeQrcode from '../utils/qrcode';
 import { getPrefixCls } from '../utils/getPrefixCls';
@@ -43,4 +44,6 @@ const WechatQrCode: React.FC<WechatProps> = ({
   );
 };
 
-export default memo(WechatQrCode);
+const WechatEntry = (props: WechatProps) =>
+  props.qrProps ? <WechatContent {...props} /> : <WechatQrCode {...props} />;
+export default memo(WechatEntry);

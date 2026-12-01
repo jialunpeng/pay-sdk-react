@@ -5,6 +5,7 @@ import React, {
   useImperativeHandle,
   useRef,
 } from 'react';
+import AirwallexManaged from './airwallex-managed';
 import { loadAirwallex } from 'airwallex-payment-elements';
 import { AirwallexProps } from './interface';
 import { clientDocument, off, on } from '../utils/dom';
@@ -83,4 +84,12 @@ const Airwallex = forwardRef<HTMLElement, PropsWithChildren<AirwallexProps>>(
 
 Airwallex.displayName = 'Airwallex';
 
-export default React.memo(Airwallex);
+const AirwallexEntry = forwardRef<HTMLElement, AirwallexProps>((props, ref) =>
+  props.instanceOptions ? (
+    <AirwallexManaged {...props} ref={ref} />
+  ) : (
+    <Airwallex {...props} ref={ref} />
+  )
+);
+AirwallexEntry.displayName = 'AirwallexEntry';
+export default React.memo(AirwallexEntry);

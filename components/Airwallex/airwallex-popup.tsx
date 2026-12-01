@@ -20,6 +20,8 @@ const AirwallexPopup = React.forwardRef<
   const {
     visible: controlledVisible,
     onClose,
+    closeOnSuccess = true,
+    closeOnError = true,
     closeOnMaskClick = true,
     bodyStyle,
     airwallexProps: propsAirwallexProps,
@@ -71,13 +73,13 @@ const AirwallexPopup = React.forwardRef<
       {_airwallexProps && (
         <Airwallex
           onSuccess={(event) => {
-            if (!isControlled) {
+            if (closeOnSuccess && !isControlled) {
               setUncontrolledVisible(false);
             }
             _airwallexProps?.onSuccess?.(event);
           }}
           onError={(event) => {
-            if (!isControlled) {
+            if (closeOnError && !isControlled) {
               setUncontrolledVisible(false);
             }
             _airwallexProps?.onError?.(event);
